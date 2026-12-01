@@ -25,7 +25,8 @@ local settings_cell = require("ui/settings_cell")
 local PAD = 12
 local E, GAP = look.margin_edge, look.gap
 -- The desktop's mono font (Bioma's Appearance writes it into the theme
--- file), Space Mono without one (Akusen, 2026-11-26); FLOEMA_FONT tries
+-- file), JetBrains Mono without one (Akusen, 2026-12-01; Space Mono
+-- before); FLOEMA_FONT tries
 -- another.
 local kit = require("@genoma/kit")
 local FONT_ASKED = g.env("FLOEMA_FONT")
@@ -33,7 +34,7 @@ local function mono_font(): string
     if FONT_ASKED and FONT_ASKED ~= "" then return FONT_ASKED end
     local d = kit.theme.desktop()
     local mono = d and d.fonts and d.fonts.mono
-    return if type(mono) == "string" and mono ~= "" then mono else "Space Mono"
+    return if type(mono) == "string" and mono ~= "" then mono else "JetBrains Mono"
 end
 -- The size of the letters: the person's (core/config), or FLOEMA_SIZE for
 -- a run.
