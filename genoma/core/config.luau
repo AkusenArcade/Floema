@@ -13,7 +13,8 @@ M.SIZE_MIN, M.SIZE_MAX = 9, 32
 
 M.defaults = {
     -- The size of the letters in the grid (Akusen, 2026-11-26: Space Mono
-    -- at 15), the person's to set and kept.
+    -- at 15, kept for JetBrains Mono on 2026-12-01), the person's to set
+    -- and kept.
     font_size = 15,
     -- The cursor leaving a trail as it moves (ui/cursor.luau).
     cursor_trail = true,

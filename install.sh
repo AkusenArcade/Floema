@@ -26,10 +26,9 @@ sed "s|/usr/share/floema|$dir|; s|\${GENOMA:-genoma}|\${GENOMA:-$run}|" floema >
 chmod 755 "$bin/floema"
 install -Dm644 "$id.desktop" "$data/applications/$id.desktop"
 install -Dm644 assets/floema.svg "$data/icons/hicolor/scalable/apps/$id.svg"
-# The grid's font, where it is not installed already.
-if ! fc-list : family | grep -qx "Space Mono"; then
-    install -Dm644 -t "$data/fonts/floema" assets/fonts/*.ttf
-    fc-cache -f "$data/fonts/floema" 2>/dev/null || true
+# The grid's font: said, not installed (it is a system package).
+if ! fc-list : family | grep -qx "JetBrains Mono"; then
+    echo "The grid's font, JetBrains Mono, is missing: install ttf-jetbrains-mono."
 fi
 update-desktop-database "$data/applications" 2>/dev/null || true
 gtk-update-icon-cache -f -t "$data/icons/hicolor" 2>/dev/null || true

@@ -62,8 +62,8 @@ its origin.
 - The folder's commands panel (§6).
 - Look: padding 12; block cursor with its trail, blinking only after a
   while idle; opacity is the compositor's; ANSI colours from Bioma's
-  palette, live; the grid in the theme's `mono` font, **Space Mono at 15**
-  by default; Bioma's fonts everywhere else.
+  palette, live; the grid in the theme's `mono` font, **JetBrains Mono at 15**
+  by default (Space Mono until 2026-12-01, see §17); Bioma's fonts everywhere else.
 - **The size of the letters is the person's**: Ctrl+= / Ctrl+- / Ctrl+0
   and the settings cell, kept between runs (`~/.config/floema/config.json`).
 - Floema as the terminal Rizoma's F4, Bioma's launcher and Mod+T open,
@@ -521,3 +521,13 @@ new size with or without the keys.
   names, taken out of its history first), tag `v1.0.0`, `floema` 1.0.0 on
   the AUR.
 
+## 17. Fonts changed (2026-12-01)
+
+Akusen's choice: the grid in **JetBrains Mono** (Space Mono before), the
+names around it in **IBM Plex Serif**, Bioma's new expressive voice
+(Spectral before). Both are Arch packages (`ttf-jetbrains-mono`,
+`ttf-ibm-plex`), so Space Mono is no longer shipped: `assets/fonts` is
+gone, the package depends on `ttf-jetbrains-mono` and is MIT alone, and
+`install.sh` says when the font is missing instead of installing one.
+`ui/look.luau` keeps the names' weight 500, chosen for Spectral's low
+letters, until it is seen beside IBM Plex Serif.
