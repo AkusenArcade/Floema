@@ -27,6 +27,7 @@ Or for this user, from a clone:
 floema [folder] [-e command …]
 ```
 
-It needs Genoma 0.1.26 or later (g.terminal). To make it the desktop's
+It needs Genoma 0.1.35 or later (g.terminal, and GENOMA_NO_RELOAD so
+that an upgrade does not close its tabs). To make it the desktop's
 terminal, switch it on in its settings (the corner button); that needs
 `xdg-terminal-exec`.
