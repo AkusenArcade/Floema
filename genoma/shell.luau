@@ -141,6 +141,8 @@ end)
 
 tabs.on_clipboard = function(text: string) clipboard:set_text(text) end
 
+local function seen(): tabs.Tab? return tabs.tab.value end
+
 -- Notifications, Bioma's (as its own: notify-send), only when they tell
 -- something not seen: the window without the keys, or another tab.
 local function unseen(t: tabs.Tab): boolean
@@ -180,7 +182,6 @@ tabs.on_bell = function(t: tabs.Tab)
 end
 tabs.on_empty = function() g.quit() end
 
-local function seen(): tabs.Tab? return tabs.tab.value end
 local title = g.computed(function(): string
     local t = seen()
     local text = if t then t.title.value else ""
@@ -214,7 +215,8 @@ local function screen(tab: tabs.Tab): any
         if not clipboard.available then return end
         clipboard:read("text/plain;charset=utf-8", function(text: string?)
             if text == nil or text == "" then return end
-            if string.find(text, "\n", 1, true) and not term:modes().bracketed_paste and asker then
+            -- A carriage return is Return to a shell, as a line break is.
+            if string.find(text, "[\r\n]") and not term:modes().bracketed_paste and asker then
                 asker.ask(text)
             else
                 term:paste(text)

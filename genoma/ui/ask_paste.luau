@@ -34,7 +34,9 @@ function M.new(t: { [string]: any }): (any, any)
         end)
     end
 
-    function P.ask(text: string)
+    function P.ask(pasted: string)
+        -- Every way of ending a line as one: they all run it.
+        local text = string.gsub(string.gsub(pasted, "\r\n", "\n"), "\r", "\n")
         local c = g.untracked(t.cursor) or { x = PAD, y = PAD, w = 0, h = 0 }
         local _, breaks = string.gsub(text, "\n", "")
         local lines = breaks + (if string.sub(text, -1) == "\n" then 0 else 1)
