@@ -4,6 +4,15 @@ A terminal emulator on Genoma (Luau over Genoma's Rust services), part of the
 Bioma ecosystem. `docs/plan.md` is the source of truth; `docs/questions.md`
 holds Akusen's answers it comes from. English everywhere on disk.
 
+## Working on it from inside it
+
+Akusen's Floema runs from this checkout (`./install.sh --here`), and Claude
+often runs in one of its tabs. The `floema` launcher sets
+`GENOMA_NO_RELOAD=1`, so a save here does not reload the windows open; a
+genoma older than 0.1.35 ignores it and reloads, and a reload ends every
+tab, Claude's own included. Test a change in a window of its own
+(`genoma genoma/`, which reloads on a save), or in a worktree.
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.

@@ -28,6 +28,9 @@ done
 [ -n "$cwd" ] || cwd="$PWD"
 case "$cwd" in /*) ;; *) cwd="$PWD/$cwd" ;; esac
 # An IPC socket of its own: every window is a process, and none meets the
-# shell or the other Genoma apps.
-GENOMA_IPC="floema-$$" FLOEMA_CWD="$cwd" FLOEMA_EXEC="$run" \
+# shell or the other Genoma apps. No hot reload: a reload starts the
+# interface again and every tab's program would end with it, at a save in
+# the folder or at an upgrade of the package (run `genoma <folder>` to work
+# on Floema with it).
+GENOMA_IPC="floema-$$" GENOMA_NO_RELOAD=1 FLOEMA_CWD="$cwd" FLOEMA_EXEC="$run" \
     exec "${GENOMA:-genoma}" "$dir"
