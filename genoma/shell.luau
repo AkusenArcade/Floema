@@ -30,11 +30,51 @@ local E, GAP = look.margin_edge, look.gap
 -- another.
 local kit = require("@genoma/kit")
 local FONT_ASKED = g.env("FLOEMA_FONT")
+-- The monospaced families installed (fc-list), nil until it has answered.
+-- A family that is not among them would be drawn in a proportional
+-- fallback, narrower than the grid, the cursor far past the text (Akusen's
+-- laptop, 2026-12-15: Bioma's theme named JetBrains Mono, Floema 1.0.1 had
+-- only Space Mono).
+local installed_monos = g.signal(nil :: { [string]: boolean }?)
+local first_mono: string? = nil
+pcall(function()
+    local found: { [string]: boolean } = {}
+    local names: { string } = {}
+    g.process {
+        command = { "fc-list", ":spacing=mono", "family" },
+        on_line = function(line: string)
+            for _, name in string.split(line, ",") do
+                name = string.gsub(name, "^%s+", "")
+                name = string.gsub(name, "%s+$", "")
+                -- Bitmap cursors and symbol faces call themselves mono
+                -- too (the list Bioma's Appearance offers leaves them out).
+                local letters = not (string.find(name, "%.pcf$") or string.find(name, "Emoji")
+                    or string.find(name, "Symbols") or string.find(name, "Powerline"))
+                if name ~= "" and letters and not found[name] then
+                    found[name] = true
+                    table.insert(names, name)
+                end
+            end
+        end,
+        on_exit = function()
+            table.sort(names, function(a: string, b: string) return string.lower(a) < string.lower(b) end)
+            first_mono = names[1]
+            installed_monos.value = found
+        end,
+    }
+end)
 local function mono_font(): string
     if FONT_ASKED and FONT_ASKED ~= "" then return FONT_ASKED end
     local d = kit.theme.desktop()
     local mono = d and d.fonts and d.fonts.mono
-    return if type(mono) == "string" and mono ~= "" then mono else "JetBrains Mono"
+    local wanted = if type(mono) == "string" and mono ~= "" then mono else "JetBrains Mono"
+    local here = installed_monos.value
+    -- Not known yet, or nothing monospaced known at all: as named.
+    if here == nil or first_mono == nil or here[wanted] then return wanted end
+    for _, other in { "JetBrains Mono", "Space Mono", "DejaVu Sans Mono", "Noto Sans Mono", "Liberation Mono" } do
+        if here[other] then return other end
+    end
+    return first_mono :: string
 end
 -- The size of the letters: the person's (core/config), or FLOEMA_SIZE for
 -- a run.
