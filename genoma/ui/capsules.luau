@@ -235,6 +235,11 @@ function M.new(t: { [string]: any }): any
                     src = RATE_THREAD,
                     follow = 0,
                     clock = function() return speed() > 0 end,
+                    -- Motion that goes by itself, held to 60 frames a
+                    -- second as Bioma's ambient motion is (Akusen,
+                    -- 2026-12-16): at a laptop's 120 Hz a program writing
+                    -- kept the compositor drawing twice as often.
+                    fps = 60,
                     values = function()
                         local out = { speed(), 2, look.thread, 0 }
                         push(out, g.colour.alpha(look.primary(), 0.35))

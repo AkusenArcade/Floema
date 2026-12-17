@@ -188,6 +188,16 @@ local title = g.computed(function(): string
     return if text ~= "" then text else "Floema"
 end)
 
+-- When a key last reached a tab. The cursor's trail is motion the hand
+-- drives: it travels when the cursor moves because a key was pressed (the
+-- character typed, its echo, an arrow, a program answering a key), and
+-- jumps when only the program's output moves it. A trail on every line
+-- written kept the compositor drawing three or four frames a line: at a
+-- laptop's 120 Hz a streaming command cost five times the GPU (Akusen's
+-- laptop, 2026-12-17).
+local typed_at = -math.huge
+local TYPED = 0.3
+
 -- The keys a tab gives its terminal, and its wheel: set as each is built.
 type Hands = { key: (string, string?, any) -> (), wheel: (number, number, boolean) -> boolean }
 local hands: { [number]: Hands } = {}
@@ -367,7 +377,7 @@ local function screen(tab: tabs.Tab): any
         font = mono_font,
         size = function() return size.value end,
         bells = function() return bells_of(tab).value end,
-        trail = function() return config.get("cursor_trail") end,
+        trail = function() return config.get("cursor_trail") and g.now() - typed_at < TYPED end,
     }
 
     -- The cursor's cell in the grid's box, and the box: where what grows
@@ -635,7 +645,10 @@ local function window_key(name: string, text: string?, mods: any)
         return
     end
     local h = if t then hands[t.id] else nil
-    if h then h.key(name, text, mods) end
+    if h then
+        typed_at = g.now()
+        h.key(name, text, mods)
+    end
 end
 
 local function window_wheel(dx: number, dy: number, steps: boolean): boolean
