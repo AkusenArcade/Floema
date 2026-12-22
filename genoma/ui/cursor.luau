@@ -17,6 +17,13 @@ local M = {}
 -- trail() (whether it travels; without, it is where it goes at once).
 function M.new(t: { [string]: any }): any
     local term, PAD = t.term, t.pad
+    -- The terminal's, followed: read with the view, since `term:cursor()`
+    -- alone tells nobody it has changed (the character under the block
+    -- stayed the one of when the tab was built).
+    local function cursor(): any
+        local _ = t.view()
+        return term:cursor()
+    end
     -- Where it should be, the cell's rectangle in the shape asked for:
     -- x, y, w, h, or nil while it is not shown.
     local function target(): { number }?
@@ -25,10 +32,11 @@ function M.new(t: { [string]: any }): any
         local row = term:row(c.line)
         if not c.shown or row == nil or v.cell_width <= 0 then return nil end
         local cw, ch = v.cell_width, v.cell_height
+        local over = if c.wide then cw * 2 else cw
         local x, y = PAD + c.column * cw, PAD + row * ch
         if c.shape == "beam" then return { x, y, math.max(2, math.floor(cw * 0.14 + 0.5)), ch } end
-        if c.shape == "underline" then return { x, y + ch - 2, cw, 2 } end
-        return { x, y, cw, ch }
+        if c.shape == "underline" then return { x, y + ch - 2, over, 2 } end
+        return { x, y, over, ch }
     end
 
     -- The corners, clockwise from the top left: x and y each.
@@ -153,7 +161,7 @@ function M.new(t: { [string]: any }): any
             overlay = true,
             attach = "corner",
             present = function()
-                return t.focused() and term:cursor().shape == "block" and settled()
+                return t.focused() and cursor().shape == "block" and settled()
             end,
             offset_x = function()
                 local r = target()
@@ -163,16 +171,7 @@ function M.new(t: { [string]: any }): any
                 local r = target()
                 return if r then r[2] else 0
             end,
-            text = function()
-                local c = term:cursor()
-                local line = term:line(c.line) or ""
-                local i = 0
-                for _, code in utf8.codes(line) do
-                    if i == c.column then return utf8.char(code) end
-                    i += 1
-                end
-                return ""
-            end,
+            text = function() return cursor().text or "" end,
             color = look.background,
             font = t.font,
             size = t.size,
