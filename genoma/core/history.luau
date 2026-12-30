@@ -21,7 +21,7 @@ local folders: { [string]: { Entry } } = {}
 do
     local text = file.text
     if text then
-        local ok, parsed = pcall(g.parse_json, text)
+        local ok, parsed = pcall(g.json.decode, text)
         if ok and type(parsed) == "table" then
             for folder, list in parsed do
                 if type(folder) ~= "string" or type(list) ~= "table" then continue end
@@ -49,7 +49,7 @@ local function save()
     saving = g.after(1, function()
         saving = nil
         -- What was typed is the person's own: theirs alone to read.
-        file:write(g.to_json(folders, false), { mode = "600" })
+        file:write(g.json.encode(folders, false), { mode = "600" })
     end)
 end
 

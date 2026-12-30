@@ -5,7 +5,7 @@ pkgbase = floema
 	url = https://github.com/AkusenArcade/Floema
 	arch = any
 	license = MIT
-	depends = genoma>=0.1.47
+	depends = genoma>=0.1.65
 	depends = hicolor-icon-theme
 	depends = fontconfig
 	depends = ttf-jetbrains-mono

@@ -71,7 +71,7 @@ local function project(folder: string, executables: { string }, main: boolean): 
     end
     local package = read(folder, "package.json")
     if package then
-        local ok, parsed = pcall(g.parse_json, package)
+        local ok, parsed = pcall(g.json.decode, package)
         if ok and type(parsed) == "table" and type(parsed.scripts) == "table" then
             -- The runner the folder's lock file says.
             local runner = "npm run"
